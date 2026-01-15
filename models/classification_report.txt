@@ -1,0 +1,18 @@
+Test Accuracy: 0.00%
+
+              precision    recall  f1-score   support
+
+  Bicep_Curl       0.00      0.00      0.00       0.0
+      Burpee       0.00      0.00      0.00       1.0
+     Jumping       0.00      0.00      0.00       0.0
+      Lunges       0.00      0.00      0.00       4.0
+       Plank       0.00      0.00      0.00       0.0
+      Pushup       0.00      0.00      0.00       2.0
+      Rowing       0.00      0.00      0.00       0.0
+     Running       0.00      0.00      0.00       2.0
+       Situp       0.00      0.00      0.00       2.0
+       Squat       0.00      0.00      0.00       3.0
+
+    accuracy                           0.00      14.0
+   macro avg       0.00      0.00      0.00      14.0
+weighted avg       0.00      0.00      0.00      14.0
