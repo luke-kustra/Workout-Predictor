@@ -124,170 +124,6 @@ gyro_x,gyro_y,gyro_z,acc_x,acc_y,acc_z,mag_x,mag_y,mag_z,label
 
 ### API References
 
-#### Quick Start: Training and Inference
-
-**1. Generate Sample Data:**
-```powershell
-python generate_sample_data.py --num_samples 5000 --output ./data/workout_data.csv
-```
-
-**2. Train the Model:**
-```powershell
-python train.py --data_path ./data/workout_data.csv
-```
-
-**3. Make Predictions:**
-```powershell
-python predict.py `
-  --model_path ./models/best_model_acc95.00.pth `
-  --input_csv ./data/test_workout.csv `
-  --aggregate
-```
-
----
-
-## Build and Test
-
-### Training the Model
-
-#### Basic Training
-
-```powershell
-python train.py --data_path ./data/workout_data.csv
-```
-
-#### Advanced Training with Custom Parameters
-
-```powershell
-python train.py `
-  --data_path ./data/workout_data.csv `
-  --epochs 100 `
-  --batch_size 64 `
-  --lr 0.001 `
-  --sequence_length 128 `
-  --overlap 0.5 `
-  --dropout 0.5 `
-  --model_dir ./models `
-  --patience 10
-```
-
-#### Training Parameters
-
-| Parameter          | Description                              | Default |
-|-------------------|------------------------------------------|---------|
-| `--data_path`     | Path to CSV training data (required)     | -       |
-| `--epochs`        | Number of training epochs                | 100     |
-| `--batch_size`    | Batch size for training                  | 32      |
-| `--lr`            | Learning rate                            | 0.001   |
-| `--sequence_length`| Length of time window (samples)         | 128     |
-| `--overlap`       | Window overlap ratio (0.0-1.0)          | 0.5     |
-| `--dropout`       | Dropout rate for regularization          | 0.5     |
-| `--weight_decay`  | L2 regularization weight decay          | 1e-5    |
-| `--test_size`     | Test set proportion                      | 0.2     |
-| `--val_size`      | Validation set proportion                | 0.1     |
-| `--patience`      | Early stopping patience (epochs)         | 10      |
-| `--model_dir`     | Directory to save models                 | ./models|
-| `--num_workers`   | Data loading workers                     | 0       |
-| `--seed`          | Random seed for reproducibility          | 42      |
-
-#### What Happens During Training
-
-1. **Data Loading**: Reads CSV and splits into train/val/test sets
-2. **Preprocessing**: Normalizes data and creates sliding windows
-3. **Model Training**: Trains for specified epochs with validation
-4. **Model Saving**: Saves best model based on validation accuracy
-5. **Evaluation**: Tests on held-out test set
-6. **Visualization**: Generates training curves and confusion matrix
-
-#### Training Outputs
-
-After training, you'll find in the `./models/` directory:
-- `best_model_accXX.XX.pth`: Best model checkpoint
-- `final_model.pth`: Final model state
-- `scaler_params.json`: Data normalization parameters
-- `label_mapping.json`: Label encoder mappings
-- `training_history.json`: Training metrics per epoch
-- `training_history.png`: Training/validation curves
-- `confusion_matrix.png`: Model confusion matrix
-- `classification_report.txt`: Detailed performance metrics
-
-### Making Predictions
-
-After training, use your trained model to make predictions on new workout data.
-
-#### Required Files
-
-The prediction script automatically loads these files from `./models/`:
-- `best_model_accXX.XX.pth` - The trained model weights
-- `scaler_params.json` - Data normalization parameters
-- `label_mapping.json` - Workout class names
-
-#### Basic Prediction Command
-
-```powershell
-python predict.py `
-  --model_path ./models/best_model_acc28.57.pth `
-  --input_csv ./data/test_squat.csv `
-  --aggregate
-```
-
-Replace `28.57` with your actual model's accuracy (check `./models/` for available models).
-
-#### Prediction Parameters
-
-| Parameter      | Description                              | Default  |
-|---------------|------------------------------------------|----------|
-| `--model_path`| Path to trained model (required)         | -        |
-| `--model_dir` | Directory with preprocessing artifacts   | ./models |
-| `--input_csv` | Path to input CSV file (required)        | -        |
-| `--aggregate` | Combine all predictions into one result  | False    |
-| `--overlap`   | Window overlap for predictions           | 0.5      |
-| `--output`    | Save predictions to JSON file            | -        |
-
-#### Aggregated Prediction (Single Result)
-
-Analyzes the entire CSV file and returns one prediction:
-
-```powershell
-python predict.py `
-  --model_path ./models/best_model_acc28.57.pth `
-  --input_csv ./data/test_squat.csv `
-  --aggregate `
-  --output ./prediction_result.json
-```
-
-**Output Example:**
-```
-Predicted Workout: Squat
-Confidence: 92.50%
-Number of Windows Analyzed: 40
-
-Average Probabilities:
-  Squat               : 92.50%
-  Pushup              : 4.20%
-  Running             : 2.10%
-  ...
-```
-
-#### Individual Window Predictions
-
-Shows prediction for each time window separately:
-
-```powershell
-python predict.py `
-  --model_path ./models/best_model_acc28.57.pth `
-  --input_csv ./data/test_squat.csv `
-  --output ./all_predictions.json
-```
-
-#### Input Data Format
-
-Your CSV must have these columns:
-```
-gyro_x, gyro_y, gyro_z, acc_x, acc_y, acc_z, mag_x, mag_y, mag_z, label
-```
-
-The `label` column can be empty for prediction-only data.
 
 ### Model Architecture
 
@@ -324,29 +160,82 @@ Output: (batch_size, num_classes)
 
 ### Running Tests
 
-#### Complete End-to-End Workflow
+#### Complete Training and Testing Workflow
+
+**Step 1: Generate Training Data**
 
 ```powershell
-# Step 1: Generate synthetic data
 python generate_sample_data.py --num_samples 5000 --output ./data/workout_data.csv
+```
 
-# Step 2: Train the model
+This creates a CSV file with 5,000 total samples (500 per workout type × 10 types).
+
+**Step 2: Train the Model**
+
+```powershell
+python train.py --data_path ./data/workout_data.csv
+```
+
+The script will:
+- Split data into train (70%), validation (10%), and test (20%)
+- Train for 100 epochs by default
+- Save the best model as `best_model_accXX.XX.pth`
+- Display metrics: accuracy, loss, confusion matrix
+
+To customize training:
+```powershell
 python train.py `
   --data_path ./data/workout_data.csv `
   --epochs 50 `
   --batch_size 64 `
-  --lr 0.001 `
-  --patience 10
+  --lr 0.001
+```
 
-# Step 3: Make predictions
+**Step 3: Check Your Trained Models**
+
+```powershell
+ls ./models/*.pth
+```
+
+You'll see files like:
+```
+best_model_acc82.50.pth
+final_model.pth
+```
+
+**Step 4: Test the Model on New Data**
+
+Make predictions on a test CSV file (e.g., squat data):
+
+```powershell
 python predict.py `
-  --model_path ./models/best_model_acc95.00.pth `
-  --input_csv ./data/workout_data.csv `
-  --aggregate `
-  --output ./predictions.json
+  --model_path ./models/best_model_acc82.50.pth `
+  --input_csv ./data/test_squat.csv `
+  --aggregate
+```
 
-# Step 4: View results
-cat ./predictions.json
+**Output:**
+```
+Predicted Workout: Squat
+Confidence: 92.50%
+Number of Windows Analyzed: 14
+
+Average Probabilities:
+  Squat               :  92.50%
+  Pushup              :   4.20%
+  Running             :   2.10%
+  ...
+```
+
+**Step 5: Check Results**
+
+The JSON file is automatically saved as `prediction_result.json`:
+```powershell
+cat ./prediction_result.json
+```
+
+Or view the training report:
+```powershell
 cat ./models/classification_report.txt
 ```
 
@@ -364,103 +253,7 @@ ls ./models/*.pth
 
 ---
 
-## Contribute
 
-We welcome contributions to improve this project. Here are ways you can help:
-
-### Adding New Workout Types
-
-Edit `generate_sample_data.py` to add patterns for new workout types and update the workout classification list.
-
-### Modifying the Model Architecture
-
-The main model is defined in `workout_classifier/model.py`. You can:
-- Adjust the number of convolutional layers
-- Change kernel sizes and filter counts
-- Modify dropout rates
-- Add different pooling strategies
-
-### Custom Data Preprocessing
-
-Extend `workout_classifier/dataset.py` to:
-- Add new data normalization techniques
-- Implement different windowing strategies
-- Handle additional sensor types
-
-### Adding New Metrics
-
-Enhance `train.py` to:
-- Add new evaluation metrics
-- Implement custom loss functions
-- Track additional performance indicators
-
-### Reporting Issues
-
-If you find bugs or issues:
-1. Check the Troubleshooting section below
-2. Review error messages carefully
-3. Document steps to reproduce the issue
-4. Share relevant data and configuration
-
----
-
-## Troubleshooting
-
-### Common Issues and Solutions
-
-#### Import Error: Module not found
-
-**Error:** `ModuleNotFoundError: No module named 'workout_classifier'`
-
-**Solution:**
-```powershell
-# Ensure you're in the project root directory
-cd c:\Users\luke0\Dashbeast_AI_v2
-
-# Add project to Python path temporarily
-$env:PYTHONPATH = "c:\Users\luke0\Dashbeast_AI_v2"
-```
-
-#### CSV Column Mismatch
-
-**Error:** `ValueError: Missing columns in CSV`
-
-**Solution:** Ensure your CSV has all required columns:
-```python
-['gyro_x', 'gyro_y', 'gyro_z', 
- 'acc_x', 'acc_y', 'acc_z', 
- 'mag_x', 'mag_y', 'mag_z', 
- 'label']
-```
-
-#### CUDA Out of Memory
-
-**Error:** `RuntimeError: CUDA out of memory`
-
-**Solution:** Reduce batch size:
-```powershell
-python train.py --data_path ./data/workout_data.csv --batch_size 16
-```
-
-#### Input Data Too Short
-
-**Error:** `ValueError: Input data too short. Need at least 128 samples.`
-
-**Solution:** Ensure your CSV has at least `sequence_length` rows (default: 128).
-
-#### Model File Not Found
-
-**Solution:** Check the exact filename in the models directory:
-```powershell
-ls ./models/*.pth
-```
-
-Then use the correct path:
-```powershell
-python predict.py --model_path ./models/best_model_acc95.23.pth --input_csv ./data/test.csv
-```
-
----
 
 ## License
 
