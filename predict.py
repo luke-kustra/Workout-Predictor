@@ -294,16 +294,16 @@ def main(args):
             for label, prob in sorted_probs:
                 print(f"  {label:20s}: {prob * 100:6.2f}%")
             
-            # Save results
-            if args.output:
-                with open(args.output, 'w') as f:
-                    # Only save predicted label and confidence
-                    results_clean = {
-                        'predicted_label': results['predicted_label'],
-                        'confidence': results['confidence']
-                    }
-                    json.dump(results_clean, f, indent=4)
-                print(f"\nResults saved to {args.output}")
+            # Save results (auto-generate filename if not provided)
+            output_file = args.output if args.output else 'prediction_result.json'
+            with open(output_file, 'w') as f:
+                # Only save predicted label and confidence
+                results_clean = {
+                    'predicted_label': results['predicted_label'],
+                    'confidence': float(results['confidence'])
+                }
+                json.dump(results_clean, f, indent=4)
+            print(f"\nResults saved to {output_file}")
         else:
             print(f"\nTotal predictions: {len(results)}")
             for i, pred in enumerate(results[:5]):  # Show first 5
@@ -314,11 +314,11 @@ def main(args):
             if len(results) > 5:
                 print(f"\n... and {len(results) - 5} more predictions")
             
-            # Save results
-            if args.output:
-                with open(args.output, 'w') as f:
-                    json.dump(results, f, indent=4)
-                print(f"\nResults saved to {args.output}")
+            # Save results (auto-generate filename if not provided)
+            output_file = args.output if args.output else 'prediction_results.json'
+            with open(output_file, 'w') as f:
+                json.dump(results, f, indent=4)
+            print(f"\nResults saved to {output_file}")
     
     else:
         print("\nNo input data provided. Use --input_csv to specify input file.")
