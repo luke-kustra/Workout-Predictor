@@ -1,0 +1,16 @@
+TaskId,ExerciseName,Weight,Ax,Ay,Az,Gx,Gy,Gz,Time,Phase
+90001,bicepcurls,15,-11.8,6.0,19.3,2.0,1.9,-2.6,10,concentric
+90001,bicepcurls,15,-12.0,6.1,19.4,2.1,2.0,-2.5,20,concentric
+90001,bicepcurls,15,-11.9,6.0,19.2,1.9,1.8,-2.7,30,concentric
+
+90002,pushup,0,-9.5,2.5,16.0,0.6,0.4,-1.1,10,concentric
+90002,pushup,0,-9.0,2.7,15.5,0.7,0.5,-1.0,20,concentric
+90002,pushup,0,-9.8,2.4,16.2,0.5,0.3,-1.2,30,concentric
+
+90003,static_hold,0,0.0,0.0,9.8,0.0,0.0,0.0,10,concentric
+90003,static_hold,0,0.0,0.0,9.8,0.0,0.0,0.0,20,concentric
+90003,static_hold,0,0.0,0.0,9.8,0.0,0.0,0.0,30,concentric
+
+90004,sensor_glitch,0,120.0,-80.0,300.0,50.0,-40.0,90.0,10,concentric
+90004,sensor_glitch,0,130.0,-90.0,320.0,55.0,-45.0,100.0,20,concentric
+90004,sensor_glitch,0,125.0,-85.0,310.0,52.0,-42.0,95.0,30,concentric
