@@ -69,8 +69,8 @@ class WorkoutDataset(Dataset):
         # Create windows with stride
         for i in range(0, len(data) - self.sequence_length + 1, self.stride):
             window = data[i:i + self.sequence_length]
-            # Use the most common label in the window
-            label = labels[i + self.sequence_length // 2]
+            # Use the most common label in the window (majority vote)
+            label = np.bincount(labels[i:i + self.sequence_length].astype(int)).argmax()
             
             sequences.append(window)
             sequence_labels.append(label)
@@ -159,7 +159,11 @@ def create_dataloaders(data, labels, batch_size=32, sequence_length=128,
     if isinstance(labels, pd.Series):
         labels = labels.values
     
-    # Split into train+val and test
+    # Split into train+val and test.
+    # NOTE: This splits at the raw sample level. For real temporal sensor data,
+    # this can cause leakage because overlapping windows from the same recording
+    # session may span the split boundary. For proper evaluation on real data,
+    # split by recording session (subject/trial ID) before windowing instead.
     X_temp, X_test, y_temp, y_test = train_test_split(
         data, labels, test_size=test_size, random_state=random_state, stratify=labels
     )
@@ -197,19 +201,21 @@ def create_dataloaders(data, labels, batch_size=32, sequence_length=128,
     )
     
     # Create dataloaders
+    pin_memory = torch.cuda.is_available()
+
     train_loader = DataLoader(
-        train_dataset, batch_size=batch_size, shuffle=True, 
-        num_workers=num_workers, pin_memory=True
+        train_dataset, batch_size=batch_size, shuffle=True,
+        num_workers=num_workers, pin_memory=pin_memory
     )
-    
+
     val_loader = DataLoader(
         val_dataset, batch_size=batch_size, shuffle=False,
-        num_workers=num_workers, pin_memory=True
+        num_workers=num_workers, pin_memory=pin_memory
     )
-    
+
     test_loader = DataLoader(
         test_dataset, batch_size=batch_size, shuffle=False,
-        num_workers=num_workers, pin_memory=True
+        num_workers=num_workers, pin_memory=pin_memory
     )
     
     label_mapping = train_dataset.get_label_mapping()

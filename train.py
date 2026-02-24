@@ -163,8 +163,11 @@ class Trainer:
             # Save best model
             if val_acc > self.best_val_acc:
                 self.best_val_acc = val_acc
+                # Remove previous best checkpoint to avoid accumulation
+                if self.best_model_path and os.path.exists(self.best_model_path):
+                    os.remove(self.best_model_path)
                 self.best_model_path = os.path.join(
-                    self.model_dir, 
+                    self.model_dir,
                     f'best_model_acc{val_acc:.2f}.pth'
                 )
                 torch.save({
@@ -173,6 +176,7 @@ class Trainer:
                     'optimizer_state_dict': self.optimizer.state_dict(),
                     'val_acc': val_acc,
                     'val_loss': val_loss,
+                    'sequence_length': self.model.sequence_length,
                 }, self.best_model_path)
                 print(f"  ✓ New best model saved! (Val Acc: {val_acc:.2f}%)")
                 patience_counter = 0

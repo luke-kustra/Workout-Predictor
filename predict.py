@@ -37,9 +37,9 @@ class WorkoutPredictor:
         
         # Load model
         checkpoint = torch.load(model_path, map_location=self.device)
-        
-        # Determine sequence length from checkpoint or use default
-        self.sequence_length = 128  # Default value
+
+        # Load sequence length from checkpoint (falls back to 128 for old checkpoints)
+        self.sequence_length = checkpoint.get('sequence_length', 128)
         
         # Initialize model
         self.model = WorkoutCNN1D(

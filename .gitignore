@@ -1,6 +1,12 @@
 
+# Virtual environment
+.venv/
+
 # Generated outputs
 *.json
 *.png
 *.txt
 
+# Python cache
+__pycache__/
+*.pyc
